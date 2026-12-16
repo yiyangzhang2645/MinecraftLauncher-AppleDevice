@@ -1,5 +1,7 @@
 #import "LaunchOverlayViewController.h"
 #import "UpdateCheckService.h"
+#import <math.h>
+#import <QuartzCore/QuartzCore.h>
 
 @interface LaunchOverlayViewController ()
 @property (nonatomic, strong) UILabel *statusLabel;
@@ -12,6 +14,8 @@
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.blackColor;
 
+    // Central abstract placeholder: a rounded outline on a plain dark disc.
+    // This area stands in for a character image; no image asset is used.
     UIView *disc = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 180, 180)];
     disc.center = CGPointMake(self.view.bounds.size.width / 2.0,
                               self.view.bounds.size.height / 2.0 - 20.0);
@@ -32,12 +36,14 @@
     outline.fillColor = UIColor.clearColor.CGColor;
     [disc.layer addSublayer:outline];
 
+    // Bottom-right status label.
     self.statusLabel = [[UILabel alloc] init];
     self.statusLabel.textColor = UIColor.whiteColor;
     self.statusLabel.font = [UIFont systemFontOfSize:15.0];
     self.statusLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:self.statusLabel];
 
+    // Custom spinner: arc shape + continuous rotation animation, drawn in code.
     self.spinnerLayer = [CAShapeLayer layer];
     CGFloat radius = 12.0;
     UIBezierPath *arc = [UIBezierPath bezierPathWithArcCenter:CGPointZero
@@ -87,7 +93,7 @@
                 } else {
                     if (completion) { completion(); }
                 }
-            }];
+            });
         }];
     });
 }
@@ -104,6 +110,8 @@
 
     [alert addAction:[UIAlertAction actionWithTitle:@"更新" style:UIAlertActionStyleDefault
         handler:^(UIAlertAction *_Nonnull action) {
+        // Confirm -> official Minecraft web page; the shell hosts no installer
+        // and opens no App Store product page.
         NSURL *official = [NSURL URLWithString:@"https://www.minecraft.net/en-us/download"];
         if (official) {
             [[UIApplication sharedApplication] openURL:official options:@{} completionHandler:nil];
