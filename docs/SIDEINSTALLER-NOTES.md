@@ -21,7 +21,7 @@
 - `UIDeviceFamily` 同时包含 iPhone（1）与 iPad（2）；
 - `LSApplicationQueriesSchemes` 声明 `minecraft`（基岩版安装检测所需）；
 - 自有 URL scheme `mclauncher` 声明在 `CFBundleURLTypes`；
-- `MinimumOSVersion = 14.0`；
+- `MinimumOSVersion = 15.0`（Xcode 27 / iPhoneOS 27 SDK 最低支持 iOS 15.0）；
 - iPad 方向集合含竖屏与左右横屏。
 
 ## 4. Frameworks / dylib
