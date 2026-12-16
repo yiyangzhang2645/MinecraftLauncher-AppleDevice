@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+        Placeholder entitlements for the unsigned candidate IPA.
+        The shell itself does not embed or read any credential. SideInstaller
+        (or another sideloading tool) re-signs the bundle on device; this file
+        documents the minimal entitlement set expected at signing time.
+        get-task-allow keeps the candidate compatible with JIT-enabled
+        sideloading; it must not carry a provisioning profile, certificate,
+        password, token, or Apple ID credential.
+    -->
+    <key>get-task-allow</key>
+    <true/>
+</dict>
+</plist>

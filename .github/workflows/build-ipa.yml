@@ -1,0 +1,56 @@
+name: Build Minecraft Launcher unsigned IPA
+
+# Build host note:
+# - The Mach-O executable must be linked on a macOS runner (macos-15 here).
+#   A Linux host has no iOS SDK / ld64 and cannot produce a valid arm64 iOS
+#   binary; do not attempt a macOS VM on Linux as a delivery route.
+# - The shell is Objective-C / UIKit; there is no Swift build step.
+# - No codesign / provisioning step runs here. The IPA ships as an unsigned
+#   candidate; SideInstaller (or another sideloading tool) re-signs on device.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  validate:
+    name: Validate local checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Run local checks
+        run: bash scripts/ci_local_check.sh
+
+  build-ipa:
+    name: Build and verify unsigned IPA
+    needs: validate
+    runs-on: macos-15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Verify required build tools
+        run: |
+          set -euo pipefail
+          for tool in make curl zip python3 xcrun sips; do
+            command -v "$tool" >/dev/null 2>&1 || { echo "Missing: $tool"; exit 1; }
+          done
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-path)"
+
+      - name: Build all targets
+        run: make all
+
+      - name: Verify IPA offline
+        run: make verify
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinecraftLauncher-IPA-unsigned-unverified
+          path: artifacts/*.ipa

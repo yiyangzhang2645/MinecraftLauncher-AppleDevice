@@ -1,0 +1,7 @@
+build/
+artifacts/Payload/
+artifacts/*.ipa
+artifacts/verify-summary.json
+scripts/__pycache__/
+*.pyc
+.DS_Store
