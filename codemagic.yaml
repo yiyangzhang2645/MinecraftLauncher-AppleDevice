@@ -1,0 +1,26 @@
+# Codemagic CI/CD configuration for the unsigned iPad launcher shell.
+#
+# Boundary unchanged from the GitHub Actions workflow:
+# - Runs on a macOS M2 machine so xcrun / iPhoneOS SDK / clang can link Mach-O.
+# - Reuses the existing Makefile: `make all` builds, `make verify` checks the IPA.
+# - No code signing step, no certificate, provisioning profile, private key,
+#   or credential is bundled. The IPA remains an unsigned candidate for
+#   SideInstaller re-signing on device.
+# - The shell still embeds no game binary, JRE, jar, framework, or dylib.
+
+workflows:
+  ios-launcher-unsigned:
+    name: Minecraft Launcher unsigned IPA (macOS M2)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Local boundary and residue checks
+        script: bash scripts/ci_local_check.sh
+      - name: Build unsigned candidate IPA
+        script: make all
+      - name: Verify IPA offline
+        script: make verify
+    artifacts:
+      - artifacts/*.ipa
