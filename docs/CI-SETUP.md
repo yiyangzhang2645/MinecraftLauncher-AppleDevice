@@ -39,6 +39,13 @@
 | verify 报 framework / dylib / 游戏二进制 | 检查 `Payload/MinecraftLauncher.app/Frameworks` 与新增链接库；本外壳边界要求内嵌为 0 |
 | Actions 无法手动触发 | 仓库 Actions 未启用；分支缺少 `.github/workflows/build-ipa.yml`；仓库权限不足 |
 
+## 6.1 当前阻塞记录（2026-12-16）
+
+- 当前没有可用的 macOS / Xcode 命令行工具编译环境；用户无 Mac，云 Mac 成本高，Edge / Henge 中的 macOS 环境均闪退。
+- Linux 主机缺少 iPhoneOS SDK、`clang`/`ld64` 与 Mach-O 链接能力；不在 Linux 主机、浏览器或 Henge 中尝试构建 iOS 可执行文件，也不安装 Linux macOS 虚拟机作为交付路线。
+- 可行路径仅有两条：① GitHub Actions 额度恢复后触发 `macos-15` runner 完成编译链接；② 用户取得一台装有 Xcode CLT 的可用 Mac 后本地执行 `make all` 与 `make verify`。
+- 缺少 arm64 Mach-O 的本地草稿归档不是安装包，不得作为可安装 IPA 交付；`verify_ipa.py` 的 `executable_ok` 为 false 时即属于此类草稿。
+
 ## 7. 边界提醒
 
 - 工程不内嵌 Java / 基岩游戏本体、JRE、`.jar`、模组或第三方动态库。

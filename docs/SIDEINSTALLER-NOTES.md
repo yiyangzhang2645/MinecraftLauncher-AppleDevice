@@ -61,6 +61,8 @@
 - CI：`validate` 运行于 `ubuntu-latest`；`build-ipa` 运行于 `macos-15`（macOS runner，非 `macos-latest` 标签，为固定版本镜像）。
 - 外壳为 Objective-C / UIKit，无 Swift 文件，也无 `swift build` / `xcodebuild` 步骤；构建由 Makefile 调用 `xcrun --sdk iphoneos clang` 完成。
 - workflow 与 Makefile 不执行 `codesign`、不附带描述文件或证书；候选 IPA 保持未签名，由 SideInstaller 在设备侧重签名。
+- 当前阻塞（2026-12-16）：无可用 macOS / Xcode CLT 环境；Linux 主机不能链接 Mach-O，Edge / Henge 的 macOS 环境闪退，不在这些环境中尝试构建。等待 GitHub Actions 额度恢复后由 `macos-15` runner 编译，或取得可用 Mac 本地编译。无 Mach-O 的草稿归档不得标注为可安装 IPA。
+- Linux 云主机缺少 `xcodebuild` / `swiftc` / `clang` / `ld64` / iPhoneOS SDK；可安装 IPA 必须在 macOS runner 或装有 Xcode CLT 的 Mac 上链接产出。
 
 ## 8. 复测记录位（真机填写）
 
