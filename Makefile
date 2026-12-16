@@ -12,7 +12,7 @@
 PRODUCT             := MinecraftLauncher
 BUNDLE_ID           ?= com.mclauncher.ipad
 RUN_NUMBER          ?= ci
-DEPLOYMENT_TARGET   := 14.0
+DEPLOYMENT_TARGET   := 15.0
 
 SDKPATH := $(shell xcrun --sdk iphoneos --show-sdk-path 2>/dev/null)
 CC      := xcrun --sdk iphoneos clang

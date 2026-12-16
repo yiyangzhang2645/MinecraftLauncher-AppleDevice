@@ -1,4 +1,5 @@
 #import "SettingsViewController.h"
+#import "LocalizationProvider.h"
 
 typedef NS_ENUM(NSInteger, SettingsRow) {
     SettingsRowLanguage = 0,
@@ -15,7 +16,7 @@ typedef NS_ENUM(NSInteger, SettingsRow) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"设置";
+    self.title = [LocalizationProvider localizedStringForKey:@"settings.title"];
     self.view.backgroundColor = [UIColor colorWithRed:0.043 green:0.063 blue:0.125 alpha:1.0];
     self.navigationItem.leftBarButtonItem =
         [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone
@@ -50,8 +51,8 @@ typedef NS_ENUM(NSInteger, SettingsRow) {
     switch (indexPath.row) {
         case SettingsRowLanguage: {
             cell.textLabel.text = @"语言";
-            NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:@"language"];
-            cell.detailTextLabel.text = [saved isEqualToString:@"en"] ? @"English" : @"中文";
+            NSString *currentCode = [LocalizationProvider currentLanguageCode];
+            cell.detailTextLabel.text = [LocalizationProvider displayNameForCode:currentCode];
             break;
         }
         case SettingsRowBoundary:
@@ -73,11 +74,37 @@ typedef NS_ENUM(NSInteger, SettingsRow) {
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     if (indexPath.row == SettingsRowLanguage) {
-        NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:@"language"];
-        NSString *next = [saved isEqualToString:@"en"] ? @"zh" : @"en";
-        [[NSUserDefaults standardUserDefaults] setObject:next forKey:@"language"];
-        [tableView reloadRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationAutomatic];
+        [self showLanguagePicker];
     }
+}
+
+- (void)showLanguagePicker {
+    UIAlertController *alert =
+        [UIAlertController alertControllerWithTitle:@"语言"
+                                            message:nil
+                                     preferredStyle:UIAlertControllerStyleActionSheet];
+
+    for (NSDictionary *language in [LocalizationProvider availableLanguages]) {
+        NSString *code = language[@"code"];
+        NSString *displayName = language[@"displayName"];
+        [alert addAction:[UIAlertAction actionWithTitle:displayName
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *_Nonnull action) {
+            [LocalizationProvider setLanguageCode:code];
+            [self.tableView reloadData];
+        }]];
+    }
+
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消"
+                                              style:UIAlertActionStyleCancel
+                                            handler:nil]];
+
+    UIPopoverPresentationController *popover = alert.popoverPresentationController;
+    if (popover) {
+        popover.sourceView = self.view;
+        popover.sourceRect = self.view.bounds;
+    }
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)dismissSettings {
