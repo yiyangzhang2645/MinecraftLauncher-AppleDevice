@@ -23,6 +23,15 @@
 2. `build-ipa`（`macos-15`）：检查 `make / curl / zip / python3 / xcrun / sips` 与 iPhoneOS SDK；`make all` 编译链接 arm64 可执行文件并打包；`make verify` 离线校验 IPA。
 3. 上传 artifact：`MinecraftLauncher-IPA-unsigned-unverified`。
 
+## 4.1 Codemagic 备选构建路线
+
+仓库根目录提供 `codemagic.yaml`，在 macOS M2 机器上复用现有 Makefile：`bash scripts/ci_local_check.sh` → `make all` → `make verify`，artifact 为 `artifacts/*.ipa`。配置不执行签名，不引用证书、描述文件、私钥或凭据。
+
+- **免费个人档（官方定价页记录）**：每月 500 分钟 macOS M2 构建额度，每月 1 日重置；免费档仅 1 个并发；Team 账户不享受免费分钟。超额后 M2 按分钟计费；绑卡是开启超额计费或购买年付套餐时的步骤，免费注册页面要求以 Codemagic 实际显示为准。
+- **仓库授权**：Codemagic 注册与 GitHub 仓库连接必须由用户本人在 Codemagic 网页完成；本工程不索要 GitHub 密码、验证码、PAT、私钥或签名凭据。
+- **触发**：在 Codemagic 网页连接 `MinecraftLauncher-AppleDevice` 后，选择 `main` 分支并扫描 / 识别 `codemagic.yaml`，再手动启动 `Minecraft Launcher unsigned IPA (macOS M2)` 工作流。
+- **产物**：与 GitHub Actions 路线相同，下载构建产物后解压取出 `Payload/` 内单独未签名 `.ipa`；外层打包文件不作为安装包。
+
 ## 5. 交付提取规则
 
 - CI artifact 以 ZIP 形式上传；**交付前解压 ZIP，取出 `Payload/` 内的单独 `.ipa`**，最终不交付外层 ZIP。
@@ -43,7 +52,7 @@
 
 - 当前没有可用的 macOS / Xcode 命令行工具编译环境；用户无 Mac，云 Mac 成本高，Edge / Henge 中的 macOS 环境均闪退。
 - Linux 主机缺少 iPhoneOS SDK、`clang`/`ld64` 与 Mach-O 链接能力；不在 Linux 主机、浏览器或 Henge 中尝试构建 iOS 可执行文件，也不安装 Linux macOS 虚拟机作为交付路线。
-- 可行路径仅有两条：① GitHub Actions 额度恢复后触发 `macos-15` runner 完成编译链接；② 用户取得一台装有 Xcode CLT 的可用 Mac 后本地执行 `make all` 与 `make verify`。
+- 可行路径仅有：① GitHub Actions 额度恢复后触发 `macos-15` runner 完成编译链接；② Codemagic 免费 M2 额度内运行 `codemagic.yaml`；③ 用户取得一台装有 Xcode CLT 的可用 Mac 后本地执行 `make all` 与 `make verify`。
 - 缺少 arm64 Mach-O 的本地草稿归档不是安装包，不得作为可安装 IPA 交付；`verify_ipa.py` 的 `executable_ok` 为 false 时即属于此类草稿。
 
 ## 7. 边界提醒
