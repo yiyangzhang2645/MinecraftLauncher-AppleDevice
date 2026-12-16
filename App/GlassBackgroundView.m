@@ -1,4 +1,5 @@
 #import "GlassBackgroundView.h"
+#import <QuartzCore/QuartzCore.h>
 
 @implementation GlassBackgroundView
 
