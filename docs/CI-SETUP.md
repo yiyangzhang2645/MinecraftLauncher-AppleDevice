@@ -30,7 +30,7 @@
 - **免费个人档（官方定价页记录）**：每月 500 分钟 macOS M2 构建额度，每月 1 日重置；免费档仅 1 个并发；Team 账户不享受免费分钟。超额后 M2 按分钟计费；绑卡是开启超额计费或购买年付套餐时的步骤，免费注册页面要求以 Codemagic 实际显示为准。
 - **仓库授权**：Codemagic 注册与 GitHub 仓库连接必须由用户本人在 Codemagic 网页完成；本工程不索要 GitHub 密码、验证码、PAT、私钥或签名凭据。
 - **触发**：在 Codemagic 网页连接 `MinecraftLauncher-AppleDevice` 后，选择 `main` 分支并扫描 / 识别 `codemagic.yaml`，再手动启动 `Minecraft Launcher unsigned IPA (macOS M2)` 工作流。
-- **Onboarding 问卷**：注册时的下拉字段只是问卷选择项，`codemagic.yaml` 不读取、也不依赖该选择；进入主后台后再连接仓库即可。若下拉框卡住，可选 Other / 留空，或刷新页面后继续。
+- **Onboarding 问卷**：注册第二个下拉字段是必选问卷项，但只是问卷选择；`codemagic.yaml` 不读取、也不依赖该选择。若 GitHub Actions 选项点击异常，可改选 **Other CI/CD tool**；进入主后台后再连接仓库即可。下拉框卡住时也可留空尝试或刷新页面继续。
 - **产物**：与 GitHub Actions 路线相同，下载构建产物后解压取出 `Payload/` 内单独未签名 `.ipa`；外层打包文件不作为安装包。
 
 ## 5. 交付提取规则
