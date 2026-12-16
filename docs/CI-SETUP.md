@@ -1,0 +1,46 @@
+# GitHub Actions 构建与授权说明
+
+本工程的可安装 IPA 必须在 macOS runner（`macos-15`）上链接；Linux 主机只做离线结构校验，不生成 Mach-O。
+
+## 1. 仓库与认证现状
+
+- 仓库：`yiyangzhang2645/MinecraftLauncher-AppleDevice`（私有），默认分支 `main`。
+- 源码经 GitHub OAuth 会话推送；本机 `gh` 未登录、无 `GITHUB_TOKEN`，不索要密码、验证码、个人访问令牌（PAT）或证书私钥。
+- 凭据不写入本工程、IPA 或日志。
+
+## 2. Actions 启用确认
+
+在仓库 **Settings → Actions → General** 中确认 Actions 已启用（允许 workflow 运行）；若 Actions 被禁用，`push` 与 `workflow_dispatch` 均不会启动 runner。
+
+## 3. 推送与触发
+
+- 触发方式：推送 `main` 分支自动触发；也可在仓库网页 **Actions → Build Minecraft Launcher unsigned IPA → Run workflow** 手动触发。
+- 工程不使用本机 `git push`；文件经 API 提交到 `main`。
+
+## 4. Runner 流程
+
+1. `validate`（`ubuntu-latest`）：执行 `scripts/ci_local_check.sh`（语法、残留扫描、凭据文件扫描、基岩 scheme 常量、商店跳转常量扫描）。
+2. `build-ipa`（`macos-15`）：检查 `make / curl / zip / python3 / xcrun / sips` 与 iPhoneOS SDK；`make all` 编译链接 arm64 可执行文件并打包；`make verify` 离线校验 IPA。
+3. 上传 artifact：`MinecraftLauncher-IPA-unsigned-unverified`。
+
+## 5. 交付提取规则
+
+- CI artifact 以 ZIP 形式上传；**交付前解压 ZIP，取出 `Payload/` 内的单独 `.ipa`**，最终不交付外层 ZIP。
+- IPA 为 unsigned / unverified 候选包；由 SideInstaller 在设备侧重签名后侧载。
+- 不得在未真机复测前宣称安装成功。
+
+## 6. 可能的阻塞与排查位置
+
+| 现象 | 排查位置 |
+| --- | --- |
+| Runner 报缺少 SDK / `xcrun` 找不到 iphoneos | 工具检查步骤输出；确认 `macos-15` 镜像 Xcode 命令行工具完整 |
+| clang 编译错误 | `make all` 的 `.m` 文件报错行；本工程无第三方依赖，仅链接系统 UIKit / Foundation / CoreGraphics / QuartzCore |
+| `make verify` 报可执行位或 Mach-O 错误 | 检查链接产物权限与架构（应为 arm64 `MH_MAGIC_64`） |
+| verify 报 framework / dylib / 游戏二进制 | 检查 `Payload/MinecraftLauncher.app/Frameworks` 与新增链接库；本外壳边界要求内嵌为 0 |
+| Actions 无法手动触发 | 仓库 Actions 未启用；分支缺少 `.github/workflows/build-ipa.yml`；仓库权限不足 |
+
+## 7. 边界提醒
+
+- 工程不内嵌 Java / 基岩游戏本体、JRE、`.jar`、模组或第三方动态库。
+- 基岩版条目仅在本地 `canOpenURL("minecraft://")` 判定已安装时显示；未安装时隐藏条目 / 卡片，不显示商店跳转按钮。
+- 外壳不保存账号密码、验证码、令牌、证书私钥或描述文件。
