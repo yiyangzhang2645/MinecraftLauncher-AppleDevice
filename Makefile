@@ -31,7 +31,6 @@ IPA        := artifacts/$(PRODUCT)-IPA-unsigned-unverified-$(RUN_NUMBER).ipa
 
 SOURCES := $(shell find App -name '*.m')
 OBJECTS := $(patsubst App/%.m,$(BUILD)/obj/%.o,$(SOURCES))
-STORYBOARD_SOURCE := Resources/Base.lproj/LaunchScreen.storyboard
 
 .PHONY: all configure native assets payload package verify clean
 
@@ -51,10 +50,9 @@ $(BUILD)/obj/%.o: App/%.m
 	$(CC) $(CFLAGS) -c $< -o $@
 
 assets:
-	@mkdir -p $(APP)/Base.lproj $(APP)/zh-Hans.lproj $(APP)/en.lproj $(APP)/icon
+	@mkdir -p $(APP)/zh-Hans.lproj $(APP)/en.lproj $(APP)/icon
 	python3 scripts/gen_icon.py
 	cp Info.plist $(APP)/Info.plist
-	cp Resources/Base.lproj/LaunchScreen.storyboard $(APP)/Base.lproj/LaunchScreen.storyboard
 	cp Resources/zh-Hans.lproj/Localizable.strings $(APP)/zh-Hans.lproj/Localizable.strings
 	cp Resources/en.lproj/Localizable.strings $(APP)/en.lproj/Localizable.strings
 	cp Resources/icon/AppIcon-1024.png $(APP)/icon/AppIcon-1024.png
