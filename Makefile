@@ -55,11 +55,6 @@ assets:
 	python3 scripts/gen_icon.py
 	cp Info.plist $(APP)/Info.plist
 	cp Resources/Base.lproj/LaunchScreen.storyboard $(APP)/Base.lproj/LaunchScreen.storyboard
-	if command -v ibtool >/dev/null 2>&1; then \
-		ibtool --compile $(APP)/Base.lproj/LaunchScreen.storyboardc $(STORYBOARD_SOURCE); \
-	else \
-		xcrun --sdk iphoneos ibtool --compile $(APP)/Base.lproj/LaunchScreen.storyboardc $(STORYBOARD_SOURCE); \
-	fi
 	cp Resources/zh-Hans.lproj/Localizable.strings $(APP)/zh-Hans.lproj/Localizable.strings
 	cp Resources/en.lproj/Localizable.strings $(APP)/en.lproj/Localizable.strings
 	cp Resources/icon/AppIcon-1024.png $(APP)/icon/AppIcon-1024.png
